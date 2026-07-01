@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tomás Alejandro Pérez Tovar · Developer Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #080C18;
+      --bg2:     #0E1427;
+      --bg3:     #131929;
+      --violet:  #7C3AED;
+      --vl:      #A855F7;
+      --cyan:    #22D3EE;
+      --white:   #F0F4FF;
+      --muted:   #8B92A5;
+      --border:  rgba(124,58,237,0.18);
+      --glass:   rgba(14,20,39,0.7);
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--white); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+    /* CANVAS */
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 3rem;
+      backdrop-filter: blur(20px);
+      background: rgba(8,12,24,0.8);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1rem; color: var(--cyan); }
+    .logo span { color: var(--vl); }
+    nav ul { display: flex; gap: 2rem; list-style: none; }
+    nav a { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); text-decoration: none; letter-spacing: 0.06em; transition: color .2s; }
+    nav a:hover { color: var(--cyan); }
+
+    /* HERO */
+    #hero {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 9rem 2rem 5rem;
+    }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.73rem;
+      color: var(--cyan); letter-spacing: 0.2em; text-transform: uppercase;
+      margin-bottom: 1.4rem;
+      opacity: 0; animation: fu .7s .2s ease forwards;
+    }
+    .hero-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.4rem, 7vw, 5.5rem);
+      font-weight: 700; letter-spacing: -0.04em; line-height: 1.05;
+      margin-bottom: 0.4rem;
+      opacity: 0; animation: fu .7s .4s ease forwards;
+    }
+    .hero-name .g {
+      background: linear-gradient(135deg, var(--vl) 0%, var(--cyan) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(0.9rem, 2vw, 1.3rem); font-weight: 300; color: var(--muted);
+      margin-bottom: 1.4rem;
+      opacity: 0; animation: fu .7s .6s ease forwards;
+    }
+    .hero-desc {
+      max-width: 620px; font-size: 0.97rem; line-height: 1.75; color: var(--muted);
+      margin-bottom: 2.5rem;
+      opacity: 0; animation: fu .7s .8s ease forwards;
+    }
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+      opacity: 0; animation: fu .7s 1s ease forwards;
+    }
+    .btn-p {
+      padding: .75rem 1.8rem; background: var(--violet); color: #fff;
+      border: none; border-radius: 8px; font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none;
+      transition: background .2s, transform .2s;
+    }
+    .btn-p:hover { background: var(--vl); transform: translateY(-2px); }
+    .btn-o {
+      padding: .75rem 1.8rem; background: transparent; color: var(--cyan);
+      border: 1px solid var(--cyan); border-radius: 8px;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 0.88rem;
+      cursor: pointer; text-decoration: none; transition: background .2s, transform .2s;
+    }
+    .btn-o:hover { background: rgba(34,211,238,.08); transform: translateY(-2px); }
+
+    /* PILLS FLOATING */
+    .floating-pills {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem;
+      max-width: 700px; margin: 2rem auto 0;
+      opacity: 0; animation: fu .7s 1.2s ease forwards;
+    }
+    .fpill {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+      padding: .22rem .65rem; border-radius: 20px;
+      border: 1px solid var(--border); color: var(--muted);
+      background: rgba(124,58,237,.07);
+    }
+
+    /* SCROLL HINT */
+    .scroll-hint {
+      position: absolute; bottom: 2.2rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .4rem;
+      opacity: 0; animation: fu .7s 1.5s ease forwards;
+    }
+    .scroll-hint span { font-family: 'JetBrains Mono', monospace; font-size: .62rem; color: var(--muted); letter-spacing: .1em; }
+    .sline { width: 1px; height: 38px; background: linear-gradient(to bottom, var(--cyan), transparent); animation: sp 2s infinite; }
+    @keyframes sp { 0%,100%{opacity:1;transform:scaleY(1)}50%{opacity:.3;transform:scaleY(.7)} }
+
+    /* SECTIONS */
+    .section-wrap { position: relative; z-index: 1; padding: 5.5rem 2rem; max-width: 1100px; margin: 0 auto; }
+    .slabel { font-family: 'JetBrains Mono', monospace; font-size: .7rem; color: var(--vl); letter-spacing: .18em; text-transform: uppercase; margin-bottom: .5rem; }
+    .stitle { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.7rem,4vw,2.6rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin-bottom: 2.8rem; }
+    .divider { width: 100%; max-width: 1100px; margin: 0 auto; height: 1px; background: var(--border); }
+
+    /* ABOUT */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+    .about-text p { color: var(--muted); line-height: 1.82; font-size: .94rem; margin-bottom: 1rem; }
+    .about-text p strong { color: var(--white); }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 2rem; }
+    .stat-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 1.3rem; text-align: center; }
+    .snum { font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; font-weight: 700; background: linear-gradient(135deg,var(--vl),var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .slbl { font-size: .73rem; color: var(--muted); margin-top: .3rem; }
+
+    /* CERTIFICATIONS */
+    .cert-grid { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .cert-badge {
+      display: flex; align-items: center; gap: .7rem;
+      background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+      padding: .9rem 1.2rem; transition: border-color .2s, transform .2s;
+    }
+    .cert-badge:hover { border-color: var(--vl); transform: translateY(-3px); }
+    .cert-icon { font-size: 1.4rem; }
+    .cert-name { font-family: 'Space Grotesk', sans-serif; font-size: .82rem; font-weight: 600; color: var(--white); }
+    .cert-org { font-size: .7rem; color: var(--muted); }
+
+    /* SKILLS */
+    .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.3rem; }
+    .skill-cat {
+      background: var(--bg3); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.6rem; transition: border-color .2s, transform .2s;
+    }
+    .skill-cat:hover { border-color: var(--violet); transform: translateY(-4px); }
+    .skill-cat-icon { font-size: 1.5rem; margin-bottom: .7rem; }
+    .skill-cat h3 { font-family: 'Space Grotesk', sans-serif; font-size: .9rem; font-weight: 600; color: var(--white); margin-bottom: .9rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .tag {
+      font-family: 'JetBrains Mono', monospace; font-size: .66rem;
+      padding: .22rem .6rem; border-radius: 20px; border: 1px solid var(--border);
+      color: var(--muted); background: rgba(124,58,237,.06); transition: color .2s, border-color .2s;
+    }
+    .tag:hover { color: var(--cyan); border-color: var(--cyan); }
+
+    /* PROJECTS */
+    .proj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.4rem; }
+    .proj-card {
+      background: var(--glass); border: 1px solid var(--border); border-radius: 16px;
+      padding: 2rem; backdrop-filter: blur(12px);
+      display: flex; flex-direction: column; gap: .9rem;
+      transition: border-color .25s, transform .25s; position: relative; overflow: hidden;
+    }
+    .proj-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--violet), var(--cyan)); opacity: 0; transition: opacity .25s;
+    }
+    .proj-card:hover { border-color: rgba(124,58,237,.5); transform: translateY(-5px); }
+    .proj-card:hover::before { opacity: 1; }
+    .proj-card.featured { border-color: rgba(168,85,247,.35); }
+    .proj-card.featured::before { opacity: 1; background: linear-gradient(90deg, #7C3AED, #22D3EE); }
+    .featured-badge {
+      display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: .62rem;
+      padding: .18rem .6rem; border-radius: 20px; background: rgba(124,58,237,.2);
+      border: 1px solid var(--vl); color: var(--vl); margin-bottom: .3rem;
+    }
+    .ph { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+    .picon { font-size: 1.7rem; }
+    .plinks { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .plinks a {
+      font-family: 'JetBrains Mono', monospace; font-size: .66rem; color: var(--muted);
+      text-decoration: none; padding: .25rem .6rem; border: 1px solid var(--border); border-radius: 6px;
+      transition: color .2s, border-color .2s;
+    }
+    .plinks a:hover { color: var(--cyan); border-color: var(--cyan); }
+    .proj-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.05rem; font-weight: 600; color: var(--white); }
+    .proj-card p { font-size: .86rem; color: var(--muted); line-height: 1.65; flex: 1; }
+    .pstack { display: flex; flex-wrap: wrap; gap: .38rem; }
+    .ptag {
+      font-family: 'JetBrains Mono', monospace; font-size: .63rem;
+      padding: .18rem .52rem; background: rgba(34,211,238,.07);
+      border: 1px solid rgba(34,211,238,.2); border-radius: 4px; color: var(--cyan);
+    }
+
+    /* METHODOLOGIES */
+    .meth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; }
+    .meth-card {
+      background: var(--bg3); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.4rem; text-align: center; transition: border-color .2s, transform .2s;
+    }
+    .meth-card:hover { border-color: var(--cyan); transform: translateY(-3px); }
+    .meth-icon { font-size: 1.8rem; margin-bottom: .6rem; }
+    .meth-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: .88rem; font-weight: 600; color: var(--white); margin-bottom: .4rem; }
+    .meth-card p { font-size: .76rem; color: var(--muted); line-height: 1.5; }
+
+    /* CONTACT */
+    #contact { text-align: center; }
+    #contact .stitle { margin-bottom: 1rem; }
+    #contact > .section-wrap > p { color: var(--muted); font-size: .95rem; margin-bottom: 2.5rem; }
+    .contact-row { display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap; }
+    .contact-card {
+      background: var(--bg3); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.4rem 2rem; display: flex; align-items: center; gap: .9rem;
+      text-decoration: none; color: var(--white); transition: border-color .2s, transform .2s;
+      min-width: 190px;
+    }
+    .contact-card:hover { border-color: var(--cyan); transform: translateY(-3px); }
+    .contact-card span:first-child { font-size: 1.4rem; }
+    .clabel { font-family: 'Space Grotesk', sans-serif; font-size: .86rem; font-weight: 500; }
+    .csub { font-size: .72rem; color: var(--muted); }
+
+    /* FOOTER */
+    footer {
+      position: relative; z-index: 1; text-align: center; padding: 2rem;
+      border-top: 1px solid var(--border); color: var(--muted);
+      font-size: .75rem; font-family: 'JetBrains Mono', monospace;
+    }
+    footer a { color: var(--vl); text-decoration: none; }
+
+    /* ANIMATIONS */
+    @keyframes fu { from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)} }
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      nav{padding:1rem 1.5rem;}
+      nav ul{gap:1.2rem;}
+      .about-grid{grid-template-columns:1fr;gap:2rem;}
+      .stat-row{grid-template-columns:1fr 1fr;}
+    }
+    @media(max-width:500px){nav ul{display:none;}}
+  </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Tomás<span>Dev</span></div>
+  <ul>
+    <li><a href="#about">Perfil</a></li>
+    <li><a href="#certs">Certs</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Proyectos</a></li>
+    <li><a href="#methods">Metodologías</a></li>
+    <li><a href="#contact">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <p class="eyebrow">// Ingeniería de Software · Full Stack Developer</p>
+  <h1 class="hero-name"><span class="g">Tomás Alejandro</span><br>Pérez Tovar</h1>
+  <p class="hero-sub">Desarrollador Independiente · Visual & Interactivo · Mobile · Web · Nativo</p>
+  <p class="hero-desc">
+    Estudiante de Ingeniería de Software con enfoque en desarrollo visual e interactivo. Construyo experiencias digitales para la web, dispositivos móviles y escritorio — con certificaciones de Cisco, IBM, Google, Anthropic y OpenAI que respaldan mi perfil técnico.
+  </p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn-p">Ver mi trabajo</a>
+    <a href="https://github.com/cosmic621" target="_blank" class="btn-o">GitHub @cosmic621 →</a>
+  </div>
+  <div class="floating-pills">
+    <span class="fpill">React</span><span class="fpill">Python</span><span class="fpill">JavaScript</span>
+    <span class="fpill">Tailwind CSS</span><span class="fpill">Power BI</span><span class="fpill">UML</span>
+    <span class="fpill">Tkinter</span><span class="fpill">Vite</span><span class="fpill">Git</span>
+    <span class="fpill">IEEE Docs</span><span class="fpill">ISO/IEC 25010</span><span class="fpill">SQL / NoSQL</span>
+  </div>
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="sline"></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<div class="section-wrap" id="about">
+  <p class="slabel">01 · Perfil</p>
+  <h2 class="stitle reveal">Quién soy</h2>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>Soy <strong>Tomás Alejandro Pérez Tovar</strong>, estudiante de <strong>Ingeniería de Software</strong> con enfoque principal en el desarrollo de software <strong>visual e interactivo</strong>. Mi trabajo abarca tres frentes: desarrollo <strong>nativo</strong>, <strong>web</strong> y aplicaciones <strong>móviles</strong>.</p>
+      <p>Como desarrollador independiente he entregado productos reales a empresas del sector de infraestructura eléctrica, telecomunicaciones y PyMEs colombianas, cuidando tanto la funcionalidad como la estética visual de cada entrega.</p>
+      <p>Tengo sólidos conocimientos en <strong>teoría del color</strong>, <strong>modelado UML</strong>, <strong>bases de datos relacionales y no relacionales</strong>, uso de <strong>ORM</strong>, y documentación bajo estándares <strong>IEEE</strong> e ISO/IEC relacionadas con calidad de software.</p>
+    </div>
+    <div class="reveal">
+      <div class="stat-row">
+        <div class="stat-card"><div class="snum">13+</div><div class="slbl">Repositorios</div></div>
+        <div class="stat-card"><div class="snum">5+</div><div class="slbl">Certs. Oficiales</div></div>
+        <div class="stat-card"><div class="snum">3</div><div class="slbl">Plataformas</div></div>
+        <div class="stat-card"><div class="snum">Web</div><div class="slbl">Frontend experto</div></div>
+        <div class="stat-card"><div class="snum">AI</div><div class="slbl">Builder</div></div>
+        <div class="stat-card"><div class="snum">BI</div><div class="slbl">Data Analyst</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CERTIFICATIONS -->
+<div class="section-wrap" id="certs">
+  <p class="slabel">02 · Certificaciones</p>
+  <h2 class="stitle reveal">Credenciales oficiales</h2>
+  <div class="cert-grid reveal">
+    <div class="cert-badge">
+      <div class="cert-icon">🌐</div>
+      <div><div class="cert-name">Cisco Networking</div><div class="cert-org">Cisco Systems</div></div>
+    </div>
+    <div class="cert-badge">
+      <div class="cert-icon">🔵</div>
+      <div><div class="cert-name">IBM Certification</div><div class="cert-org">IBM SkillsBuild</div></div>
+    </div>
+    <div class="cert-badge">
+      <div class="cert-icon">🔴</div>
+      <div><div class="cert-name">Google Certification</div><div class="cert-org">Google</div></div>
+    </div>
+    <div class="cert-badge">
+      <div class="cert-icon">🤖</div>
+      <div><div class="cert-name">Anthropic AI</div><div class="cert-org">Anthropic</div></div>
+    </div>
+    <div class="cert-badge">
+      <div class="cert-icon">⚡</div>
+      <div><div class="cert-name">OpenAI Certification</div><div class="cert-org">OpenAI</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<div class="section-wrap" id="skills">
+  <p class="slabel">03 · Stack</p>
+  <h2 class="stitle reveal">Tecnologías & conocimientos</h2>
+  <div class="skill-grid">
+
+    <div class="skill-cat reveal">
+      <div class="skill-cat-icon">⚛️</div>
+      <h3>Frontend Web</h3>
+      <div class="tags">
+        <span class="tag">React</span><span class="tag">Vite</span>
+        <span class="tag">JavaScript</span><span class="tag">HTML5</span>
+        <span class="tag">CSS3</span><span class="tag">Tailwind CSS</span>
+        <span class="tag">PostCSS</span><span class="tag">ESLint</span>
+      </div>
+    </div>
+
+    <div class="skill-cat reveal">
+      <div class="skill-cat-icon">🐍</div>
+      <h3>Backend & Escritorio</h3>
+      <div class="tags">
+        <span class="tag">Python</span><span class="tag">Tkinter</span>
+        <span class="tag">OOP</span><span class="tag">ORM</span>
+        <span class="tag">Node.js</span>
+      </div>
+    </div>
+
+    <div class="skill-cat reveal">
+      <div class="skill-cat-icon">📱</div>
+      <h3>Desarrollo Móvil</h3>
+      <div class="tags">
+        <span class="tag">React Native</span><span class="tag">Apps nativas</span>
+        <span class="tag">Responsive design</span><span class="tag">PWA</span>
+      </div>
+    </div>
+
+    <div class="skill-cat reveal">
+      <div class="skill-cat-icon">🗄️</div>
+      <h3>Bases de Datos</h3>
+      <div class="tags">
+        <span class="tag">SQL (relacionales)</span><span class="tag">NoSQL</span>
+        <span class="tag">ORM</span><span class="tag">Modelado de datos</span>
+      </div>
+    </div>
+
+    <div class="skill-cat reveal">
+      <div class="skill-cat-icon">🤖</div>
+      <h3>IA & Chatbots</h3>
+      <div class="tags">
+        <span class="tag">Anthropic Claude</span><span class="tag">OpenAI API</span>
+        <span class="tag">Chatbot integration</span><span class="tag">Prompt engineering</span>
+        <span class="tag">AI-powered apps</span>
+      </div>
+    </div>
+
+    <div class="skill-cat reveal">
+      <div class="skill-cat-icon">📊</div>
+      <h3>Datos & BI</h3>
+      <div class="tags">
+        <span class="tag">Power BI</span><span class="tag">Dashboards</span>
+        <span class="tag">Visualización</span><span class="tag">KPIs</span>
+        <span class="tag">Análisis de datos</span>
+      </div>
+    </div>
+
+    <div class="skill-cat reveal">
+      <div class="skill-cat-icon">🎨</div>
+      <h3>Diseño & UI</h3>
+      <div class="tags">
+        <span class="tag">Teoría del color</span><span class="tag">UI/UX</span>
+        <span class="tag">Diseño visual</span><span class="tag">Interactividad</span>
+        <span class="tag">Responsive</span>
+      </div>
+    </div>
+
+    <div class="skill-cat reveal">
+      <div class="skill-cat-icon">📐</div>
+      <h3>Ingeniería & Docs</h3>
+      <div class="tags">
+        <span class="tag">UML</span><span class="tag">IEEE standards</span>
+        <span class="tag">ISO/IEC 25010</span><span class="tag">Diagramas de clases</span>
+        <span class="tag">Casos de uso</span><span class="tag">Documentación técnica</span>
+      </div>
+    </div>
+
+    <div class="skill-cat reveal">
+      <div class="skill-cat-icon">🛠️</div>
+      <h3>Herramientas</h3>
+      <div class="tags">
+        <span class="tag">Git</span><span class="tag">GitHub</span>
+        <span class="tag">VS Code</span><span class="tag">npm</span>
+        <span class="tag">Vercel</span><span class="tag">GitHub Pages</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- PROJECTS -->
+<div class="section-wrap" id="projects">
+  <p class="slabel">04 · Proyectos</p>
+  <h2 class="stitle reveal">Trabajo real entregado</h2>
+  <div class="proj-grid">
+
+    <!-- KYJ - FEATURED -->
+    <div class="proj-card featured reveal" style="grid-column: 1 / -1;">
+      <span class="featured-badge">★ Proyecto destacado · Cliente corporativo</span>
+      <div class="ph">
+        <div class="picon">⚡</div>
+        <div class="plinks">
+          <a href="https://www.kyjingenieria.com/" target="_blank">Ver sitio ↗</a>
+        </div>
+      </div>
+      <h3>KyJ Telecomunicaciones & Ingeniería</h3>
+      <p>Sitio web completo para empresa líder en el sector de infraestructura eléctrica y telecomunicaciones con 20+ años de trayectoria. El proyecto incluye presentación de servicios especializados (redes WiFi, fibra óptica, CCTV, infraestructura eléctrica, consultoría técnica), galería de proyectos, estadísticas corporativas, formulario de cotización, y un <strong>asistente virtual de IA integrado</strong>. Empresa ubicada en Bogotá D.C. con más de 2,400 proyectos ejecutados.</p>
+      <div class="pstack">
+        <span class="ptag">HTML5</span><span class="ptag">CSS3</span><span class="ptag">JavaScript</span>
+        <span class="ptag">Chatbot IA</span><span class="ptag">Diseño corporativo</span><span class="ptag">WhatsApp API</span>
+      </div>
+    </div>
+
+    <!-- CAFE ARABICA -->
+    <div class="proj-card reveal">
+      <div class="ph">
+        <div class="picon">☕</div>
+        <div class="plinks">
+          <a href="https://cafe-arabica.vercel.app/" target="_blank">Ver sitio ↗</a>
+        </div>
+      </div>
+      <h3>Café Arabica</h3>
+      <p>Sitio web para empresa cafetera colombiana. Diseño visual enfocado en la identidad y calidez de la marca, desplegado en Vercel. Proyecto que demuestra experiencia en branding digital para PyMEs del sector gastronómico.</p>
+      <div class="pstack">
+        <span class="ptag">Web design</span><span class="ptag">Vercel</span><span class="ptag">Branding</span><span class="ptag">PyME</span>
+      </div>
+    </div>
+
+    <!-- ALUMINIO RUIZ -->
+    <div class="proj-card reveal">
+      <div class="ph">
+        <div class="picon">🏗️</div>
+        <div class="plinks">
+          <a href="https://aluminio-compuesto-ruiz.vercel.app/" target="_blank">Ver sitio ↗</a>
+        </div>
+      </div>
+      <h3>Aluminio Compuesto Ruiz S.A.S.</h3>
+      <p>Sitio web para empresa constructora especializada en fachadas con más de 20 años de experiencia. Incluye galería interactiva con filtros por categoría (Alucobond, vidrio, fachadas flotantes), sección de videos técnicos, estadísticas, y asistente virtual con IA. Empresa con 500+ proyectos completados en Colombia.</p>
+      <div class="pstack">
+        <span class="ptag">JavaScript</span><span class="ptag">Galería interactiva</span><span class="ptag">Chatbot IA</span><span class="ptag">Vercel</span><span class="ptag">Construcción</span>
+      </div>
+    </div>
+
+    <!-- BIZANTINO -->
+    <div class="proj-card reveal">
+      <div class="ph">
+        <div class="picon">🛍️</div>
+        <div class="plinks">
+          <a href="https://github.com/cosmic621/bizantino-boutique_frontend" target="_blank">GitHub ↗</a>
+        </div>
+      </div>
+      <h3>Bizantino Boutique</h3>
+      <p>Frontend completo de una boutique de moda construido con React + Vite. Arquitectura de componentes moderna, Tailwind CSS para el sistema de diseño, configuración avanzada con ESLint y PostCSS.</p>
+      <div class="pstack">
+        <span class="ptag">React</span><span class="ptag">Vite</span><span class="ptag">Tailwind CSS</span><span class="ptag">JavaScript</span>
+      </div>
+    </div>
+
+    <!-- MEMOCAMPUS -->
+    <div class="proj-card reveal">
+      <div class="ph">
+        <div class="picon">🏫</div>
+        <div class="plinks">
+          <a href="https://github.com/cosmic621/MemoCampus" target="_blank">GitHub ↗</a>
+        </div>
+      </div>
+      <h3>MemoCampus</h3>
+      <p>App de escritorio en Python con interfaz gráfica Tkinter + página web de presentación publicada en GitHub Pages. Proyecto académico que demuestra dominio en desarrollo nativo y despliegue web simultáneo.</p>
+      <div class="pstack">
+        <span class="ptag">Python</span><span class="ptag">Tkinter</span><span class="ptag">HTML</span><span class="ptag">GitHub Pages</span>
+      </div>
+    </div>
+
+    <!-- AIMOTION -->
+    <div class="proj-card reveal">
+      <div class="ph">
+        <div class="picon">🤖</div>
+        <div class="plinks">
+          <a href="https://github.com/cosmic621/aimotion-web-CHATBOTIA" target="_blank">GitHub ↗</a>
+        </div>
+      </div>
+      <h3>AIMotion Chatbot</h3>
+      <p>Plataforma web con chatbot de inteligencia artificial integrado, construida completamente en JavaScript. Demuestra experiencia en integración de APIs de IA para experiencias conversacionales.</p>
+      <div class="pstack">
+        <span class="ptag">JavaScript</span><span class="ptag">AI Integration</span><span class="ptag">Chatbot</span>
+      </div>
+    </div>
+
+    <!-- REALIDAD QR -->
+    <div class="proj-card reveal">
+      <div class="ph">
+        <div class="picon">📱</div>
+        <div class="plinks">
+          <a href="https://github.com/cosmic621/realidadQR" target="_blank">GitHub ↗</a>
+        </div>
+      </div>
+      <h3>RealidadQR</h3>
+      <p>Proyecto de realidad aumentada con tecnología QR desarrollado bajo metodología Scrum. Demuestra experiencia en trabajo ágil en equipo e integración de tecnologías interactivas.</p>
+      <div class="pstack">
+        <span class="ptag">HTML</span><span class="ptag">Scrum</span><span class="ptag">QR</span><span class="ptag">AR</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- METHODOLOGIES -->
+<div class="section-wrap" id="methods">
+  <p class="slabel">05 · Metodologías</p>
+  <h2 class="stitle reveal">Formas de trabajar</h2>
+  <div class="meth-grid">
+    <div class="meth-card reveal">
+      <div class="meth-icon">🔄</div>
+      <h3>Scrum</h3>
+      <p>Sprints, backlog, retrospectivas y entregas iterativas con equipos ágiles.</p>
+    </div>
+    <div class="meth-card reveal">
+      <div class="meth-icon">📋</div>
+      <h3>Kanban</h3>
+      <p>Flujo continuo y visualización de tareas con tableros de trabajo.</p>
+    </div>
+    <div class="meth-card reveal">
+      <div class="meth-icon">⚙️</div>
+      <h3>XP</h3>
+      <p>Extreme Programming: desarrollo orientado a calidad y feedback rápido.</p>
+    </div>
+    <div class="meth-card reveal">
+      <div class="meth-icon">📐</div>
+      <h3>UML & Modelado</h3>
+      <p>Diagramas de clases, casos de uso, secuencia y arquitectura de sistemas.</p>
+    </div>
+    <div class="meth-card reveal">
+      <div class="meth-icon">📄</div>
+      <h3>IEEE Standards</h3>
+      <p>Documentación técnica bajo estándares internacionales de ingeniería de software.</p>
+    </div>
+    <div class="meth-card reveal">
+      <div class="meth-icon">✅</div>
+      <h3>ISO/IEC</h3>
+      <p>Nomenclatura y métricas de calidad del software según normas ISO aplicables.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<div id="contact">
+  <div class="section-wrap">
+    <p class="slabel">06 · Contacto</p>
+    <h2 class="stitle reveal">¿Trabajamos juntos?</h2>
+    <p class="reveal">Estoy disponible para proyectos freelance, colaboraciones o nuevas oportunidades en desarrollo de software.</p>
+    <div class="contact-row reveal">
+      <a href="https://github.com/cosmic621" target="_blank" class="contact-card">
+        <span>🐙</span>
+        <div><div class="clabel">GitHub</div><div class="csub">@cosmic621</div></div>
+      </a>
+      <a href="https://www.kyjingenieria.com/" target="_blank" class="contact-card">
+        <span>⚡</span>
+        <div><div class="clabel">KyJ Ingeniería</div><div class="csub">Proyecto destacado</div></div>
+      </a>
+      <a href="https://aluminio-compuesto-ruiz.vercel.app/" target="_blank" class="contact-card">
+        <span>🏗️</span>
+        <div><div class="clabel">Aluminio Ruiz</div><div class="csub">Portfolio cliente</div></div>
+      </a>
+      <a href="https://cafe-arabica.vercel.app/" target="_blank" class="contact-card">
+        <span>☕</span>
+        <div><div class="clabel">Café Arabica</div><div class="csub">Portfolio cliente</div></div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>Diseñado & construido por <a href="https://github.com/cosmic621">Tomás Alejandro Pérez Tovar</a> · Bogotá, Colombia · 2026</p>
+</footer>
+
+<script>
+  // STARS
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+  function initStars(){
+    stars = [];
+    const n = Math.floor(innerWidth * innerHeight / 5500);
+    for(let i=0;i<n;i++) stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.1,speed:.003+Math.random()*.005,phase:Math.random()*Math.PI*2});
+  }
+  function draw(t){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    stars.forEach(s=>{ const a=.15+.6*Math.abs(Math.sin(t*s.speed+s.phase)); ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(180,200,255,${a})`;ctx.fill(); });
+    requestAnimationFrame(draw);
+  }
+  resize(); initStars(); requestAnimationFrame(draw);
+  window.addEventListener('resize',()=>{resize();initStars();});
+
+  // SCROLL REVEAL
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  },{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
